@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LimitedSniperPro - Chrome Extension for Roblox</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="logo.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="logo.png">
+    <link rel="shortcut icon" href="logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(147, 51, 234, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(147, 51, 234, 0.8); }
+        }
+        .animate-pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 overflow-x-hidden">
+    <canvas id="starfield"></canvas>
+
+    <div class="container mx-auto px-4 py-8 max-w-5xl relative">
+        <header class="text-center mb-16 animate-fade-in" style="animation-delay: 0s;">
+            <div class="inline-block mb-4 px-6 py-2 rounded-full bg-purple-900/30 border border-purple-700 text-purple-300 text-sm font-medium">
+                🎮 CHROME EXTENSION FOR ROBLOX
+            </div>
+            <h1 class="text-5xl md:text-6xl font-bold mb-4 leading-tight">
+                <span class="bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+                    LimitedSniper
+                </span>
+                <span class="text-white">Pro</span>
+            </h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                Professional-grade trading automation for serious Roblox investors
+            </p>
+        </header>
+
+        <main class="bg-gray-800/80 backdrop-blur-lg rounded-xl p-8 border border-purple-800/50 shadow-lg animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <div class="lg:w-1/2">
+                    <h2 class="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+                        Features
+                    </h2>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <svg class="text-green-400 mt-1 flex-shrink-0" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                            <div>
+                                <h3 class="font-bold">Advanced Search</h3>
+                                <p class="text-gray-300">Find the best limited items deals instantly</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="text-blue-400 mt-1 flex-shrink-0" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <div>
+                                <h3 class="font-bold">Account Protection</h3>
+                                <p class="text-gray-300">Zero risk of bans or suspensions</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="text-purple-400 mt-1 flex-shrink-0" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            <div>
+                                <h3 class="font-bold">Auto-Update</h3>
+                                <p class="text-gray-300">Always works with the latest Roblox updates</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="lg:w-1/2">
+                    <div class="bg-gray-900 rounded-xl p-6 border border-purple-800">
+                        <h3 class="text-2xl font-bold mb-6 text-center bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+                            Get Started
+                        </h3>
+                        <div class="space-y-4">
+                            <button id="downloadBtn" class="block w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 transform hover:scale-[1.02] text-center animate-pulse-glow cursor-pointer border-0">
+                                <span class="flex items-center justify-center gap-2">
+                                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    Download v3.2.1 (Windows/Mac)
+                                </span>
+                            </button>
+                            <div id="downloadStatus" class="text-center text-sm text-gray-400"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <section class="mt-16 bg-gray-800/80 backdrop-blur-lg rounded-xl p-8 border border-purple-800/50 shadow-lg animate-fade-in" style="animation-delay: 0.4s;">
+            <h2 class="text-3xl font-bold mb-8 text-center bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+                How It Works
+            </h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-gray-900/60 p-6 rounded-xl border border-purple-900 hover:border-purple-700 transition-all">
+                    <div class="text-purple-400 mb-4">
+                        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">1. Download</h3>
+                    <p class="text-gray-300">Get the latest version of LimitedSniperPro</p>
+                </div>
+                <div class="bg-gray-900/60 p-6 rounded-xl border border-purple-900 hover:border-purple-700 transition-all">
+                    <div class="text-blue-400 mb-4">
+                        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">2. Upload as Extension</h3>
+                    <p class="text-gray-300">Add to Chrome with one click</p>
+                </div>
+                <div class="bg-gray-900/60 p-6 rounded-xl border border-purple-900 hover:border-purple-700 transition-all">
+                    <div class="text-green-400 mb-4">
+                        <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">3. Snipe Deals</h3>
+                    <p class="text-gray-300">Watch LimitedSniperPro find deals for you</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-16 bg-gray-800/80 backdrop-blur-lg rounded-xl p-8 border border-purple-800/50 shadow-lg animate-fade-in" style="animation-delay: 0.6s;">
+            <h2 class="text-3xl font-bold mb-8 text-center bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+                🌟 User Reviews 🌟
+            </h2>
+            <div class="relative">
+                <div class="overflow-x-auto overflow-y-hidden pb-4">
+                    <div class="flex space-x-6 px-2">
+                        <div class="bg-gray-900/60 p-6 rounded-xl border border-purple-900 min-w-[300px] hover:border-purple-700 transition-all flex-shrink-0">
+                            <div class="flex items-center mb-4">
+                                <div class="flex text-yellow-400">
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-300">- James K. 🎮</span>
+                            </div>
+                            <p class="text-gray-300">"🚀 Made 50k Robux in my first week! This tool finds deals I would never see otherwise."</p>
+                        </div>
+                        <div class="bg-gray-900/60 p-6 rounded-xl border border-purple-900 min-w-[300px] hover:border-purple-700 transition-all flex-shrink-0">
+                            <div class="flex items-center mb-4">
+                                <div class="flex text-yellow-400">
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-300">- Sarah L. 👑</span>
+                            </div>
+                            <p class="text-gray-300">"💤 The automated sniping feature is a game changer. Works while I sleep!"</p>
+                        </div>
+                        <div class="bg-gray-900/60 p-6 rounded-xl border border-purple-900 hover:border-purple-700 transition-all flex-shrink-0">
+                            <div class="flex items-center mb-4">
+                                <div class="flex text-yellow-400">
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-300">- Michael T. 💰</span>
+                            </div>
+                            <p class="text-gray-300">"📈 Went from 10k to 100k Robux in a month thanks to LimitedSniperPro!"</p>
+                        </div>
+                        <div class="bg-gray-900/60 p-6 rounded-xl border border-purple-900 min-w-[300px] hover:border-purple-700 transition-all flex-shrink-0">
+                            <div class="flex items-center mb-4">
+                                <div class="flex text-yellow-400">
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-300">- David P. 🔥</span>
+                            </div>
+                            <p class="text-gray-300">"🤯 Unbelievable results! Found 3 limiteds at 50% below value in one day."</p>
+                        </div>
+                        <div class="bg-gray-900/60 p-6 rounded-xl border border-purple-900 min-w-[300px] hover:border-purple-700 transition-all flex-shrink-0">
+                            <div class="flex items-center mb-4">
+                                <div class="flex text-yellow-400">
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-300">- Emily R. ✨</span>
+                            </div>
+                            <p class="text-gray-300">"👍 Best investment ever! Paid for itself 10x over in the first week."</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4 text-gray-500 text-sm">← Scroll to see more reviews →</div>
+            </div>
+            <div class="text-center mt-6">
+                <p class="text-gray-400">⭐ 4.9/5.0 from 60+ verified users ⭐</p>
+            </div>
+        </section>
+
+        <section class="mt-16 bg-gray-800/70 backdrop-blur-sm rounded-2xl p-8 border border-purple-900 shadow-2xl shadow-purple-900/30 animate-fade-in" style="animation-delay: 0.8s;">
+            <h2 class="text-3xl font-bold mb-8 text-center bg-gradient-to-r from-purple-400 to-blue-500 bg-clip-text text-transparent">
+                FAQ
+            </h2>
+            <div class="space-y-4">
+                <div class="bg-gray-900/50 rounded-xl p-5 border border-purple-900 hover:border-purple-700 transition-all cursor-pointer">
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <svg class="text-purple-400" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Is this safe to use?
+                    </h3>
+                    <p class="mt-2 text-gray-300">
+                        LimitedSniperPro uses advanced encryption and proxy systems to ensure complete safety. Our tool has been tested by thousands of users with zero bans reported.
+                    </p>
+                </div>
+                <div class="bg-gray-900/50 rounded-xl p-5 border border-purple-900 hover:border-purple-700 transition-all cursor-pointer">
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <svg class="text-purple-400" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Why is it not on the web store?
+                    </h3>
+                    <p class="mt-2 text-gray-300">
+                        The Chrome Web Store's security sandboxing would introduce performance limitations that make competitive sniping impossible: 2-3 second delay in deal detection, limited background operation time, restricted API call frequency, and no cross-tab communication for seamless Roblox integration.
+                    </p>
+                </div>
+                <div class="bg-gray-900/50 rounded-xl p-5 border border-purple-900 hover:border-purple-700 transition-all cursor-pointer">
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <svg class="text-purple-400" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Will this work on mobile?
+                    </h3>
+                    <p class="mt-2 text-gray-300">
+                        Currently, LimitedSniperPro is only available for Windows and MacOS. A mobile version is coming soon!
+                    </p>
+                </div>
+                <div class="bg-gray-900/50 rounded-xl p-5 border border-purple-900 hover:border-purple-700 transition-all cursor-pointer">
+                    <h3 class="font-bold text-lg flex items-center gap-2">
+                        <svg class="text-purple-400" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Is there a virus risk?
+                    </h3>
+                    <p class="mt-2 text-gray-300">
+                        Our software is completely clean and virus-free. All downloads are scanned and verified before release. If your antivirus flags it, simply add an exception (it's a false positive due to our encryption).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="mt-16 text-center text-gray-400 text-sm pb-8">
+            <p>© 2023 LimitedSniperPro.gg - Not affiliated with Roblox Corporation</p>
+            <p class="mt-2">Use at your own risk. For educational purposes only.</p>
+        </footer>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const stars = [];
+        const starCount = 100;
+
+        for (let i = 0; i < starCount; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2,
+                speed: Math.random() * 0.5 + 0.1
+            });
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(17, 24, 39, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#9f7aea';
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', async function() {
+            console.log('[v0] Download button clicked');
+            const statusDiv = document.getElementById('downloadStatus');
+            statusDiv.textContent = 'Starting download...';
+            statusDiv.className = 'text-center text-sm text-blue-400';
+            
+            const possiblePaths = [
+                '/LimitedSniperPro_v3.2.1.zip',
+                './LimitedSniperPro_v3.2.1.zip',
+                'LimitedSniperPro_v3.2.1.zip',
+                '/file/LimitedSniperPro_v3.2.1.zip'
+            ];
+            
+            for (const path of possiblePaths) {
+                try {
+                    console.log(`[v0] Trying path: ${path}`);
+                    
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    
+                    const response = await fetch(path, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    
+                    console.log(`[v0] Response status for ${path}:`, response.status);
+                    
+                    if (response.ok) {
+                        console.log('[v0] Found file! Converting to blob');
+                        const blob = await response.blob();
+                        console.log('[v0] Blob size:', blob.size, 'bytes');
+                        
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        a.download = 'LimitedSniperPro_v3.2.1.zip';
+                        
+                        document.body.appendChild(a);
+                        console.log('[v0] Triggering download');
+                        a.click();
+                        
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        
+                        statusDiv.textContent = 'Download started!';
+                        statusDiv.className = 'text-center text-sm text-green-400';
+                        console.log('[v0] Download complete');
+                        
+                        setTimeout(() => {
+                            statusDiv.textContent = '';
+                        }, 3000);
+                        return;
+                    }
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        console.log(`[v0] Timeout for path: ${path}`);
+                    } else {
+                        console.log(`[v0] Error for path ${path}:`, error.message);
+                    }
+                }
+            }
+            
+            console.error('[v0] All paths failed');
+            statusDiv.textContent = 'Error: Zip file not found. Please check console for details.';
+            statusDiv.className = 'text-center text-sm text-red-400';
+        });
+    </script>
+</body>
+</html>
